@@ -1,0 +1,105 @@
+/* Cyber-Vet · js/config.js — PERILLAS del juego, editables a mano.
+   Cambia un número, guarda y recarga la página. No hace falta tocar nada más.
+   Va primero en index.html: los demás scripts leen de CONFIG al cargar.
+   Ojo: los ajustes de movimiento que el jugador cambió en el panel (tecla T) quedan guardados
+   en el navegador y pisan estos valores; el botón "restablecer" del panel vuelve a los de aquí. */
+"use strict";
+const CONFIG = {
+  graficos: { ancho: 960, alto: 540, distanciaBaja: 360, lucesBajas: 2, hudIntervalo: .10 },
+  metro: {
+    cantanteMultiplicador: 1.65,
+    sable: { damage: 57, rate: .58, reach: 2.7 },
+    silenciada: { damage: 34, rate: .24, magazine: 8 },
+    cargadores: { carbine: 15, nailer: 10, coil: 6 },
+    insumosBotiquin: 2,
+    alcanceEntrega: 4,
+    salaMax: 5
+  },
+  /* ---- Movimiento del jugador (los mismos que el panel de ajustes, tecla T) ---- */
+  movimiento: {
+    runSpeed: 6.5,     // velocidad al trotar (m/s)
+    sprintSpeed: 10.5, // velocidad con Shift (m/s)
+    staDrain: 16,      // stamina que gasta el sprint por segundo
+    staRegen: 22,      // stamina que se recupera por segundo
+    accel: 26,         // aceleración en el suelo
+    friction: 34,      // frenado en el suelo
+    turnSlow: 11,      // giro a baja velocidad
+    turnFast: 2.6,     // giro a máxima velocidad
+    turnLoss: 0.45,    // velocidad que se pierde al girar (0 a 1)
+    sprint: 0.3,       // bono de sprint por impulso
+    skidMin: 7.5,      // velocidad mínima para derrapar
+    skidDecel: 30,     // fuerza del derrape
+    airAccel: 28,      // control en el aire
+    gravity: 32,       // gravedad
+    jumpVel: 11.5,     // fuerza del salto
+    jumpCut: 0.45,     // cuánto se corta el salto al soltar la tecla
+    coyote: 0.12,      // segundos para saltar después de dejar el borde
+    buffer: 0.12,      // segundos que se recuerda un salto apretado antes de aterrizar
+    slideBoost: 1.35,  // impulso al deslizarse
+    slideFric: 5,      // frenado al deslizarse
+    dashSpeed: 22,     // velocidad del dash
+    wallSlide: 3.5,    // velocidad al resbalar por una pared
+    camDist: 6.5,      // distancia de la cámara (m)
+    sens: 1            // sensibilidad del mouse
+  },
+
+  /* ---- Jugador y progreso ---- */
+  jugador: {
+    inicio: { x: 24, y: 0.01, z: 12 }, // donde apareces (y reapareces) en Plaza de Maipú
+    nivelMax: 60,
+    xpBase: 30, xpPorNivel: 15,    // XP para subir de nivel = xpBase + xpPorNivel × nivel
+    vidaBase: 100, vidaPorNivel: 8,
+    energiaBase: 100, energiaPorNivel: 3,
+    danoPorNivel: 0.07             // +7 % de daño por cada nivel
+  },
+
+  /* ---- Habilidades (teclas 1 a 4) ---- */
+  habilidades: {
+    dardo:   { nivel: 1, energia: 0,  recarga: 0.26, dano: 12 },
+    pulso:   { nivel: 2, energia: 25, recarga: 2.5,  dano: 30, radio: 6.8 },
+    perro:   { nivel: 3, energia: 30, recarga: 5,    alcance: 28 },
+    vinculo: { nivel: 8, energia: 20, recarga: 4 }  // solo profesión veterinario
+  },
+
+  /* ---- Oleadas de zombis en Plaza de Maipú (campaña, estación 1) ---- */
+  oleadas: {
+    primeraEspera: 8,  // segundos desde que equipas un arma hasta la primera oleada
+    pausa: 20,         // segundos de descanso entre oleadas
+    maxVivos: 16,      // zombis vivos a la vez como máximo (el resto espera su turno)
+    distancia: [26, 44], // metros desde el jugador donde aparecen (siempre en calles)
+    minijefeVida: 520, // "El Capataz", bruto gigante que golpea el suelo
+    jefeVida: 1600,    // "La Amalgama"
+    abominacionVida: 900, // vida base de las abominaciones (cada una la multiplica: El Cosido ×1,5, El Tejedor ×0,9…)
+    prueba: true,      // PRUEBA: la primera oleada trae uno de cada tipo + El Capataz + La Amalgama + las 8 abominaciones. Poner en false para jugar normal
+    // grupos: en las oleadas, cada walker/runner/heavy sale como uno de estos al azar (mismo andar, distinto aspecto y vida)
+    variantes: {
+      walker: ["walker", "guardia", "feriante", "abuela", "metrero", "quemado", "cloaquero", "enfermera", "reptante"],
+      runner: ["runner", "escolar", "delivery", "punk"],
+      heavy: ["heavy", "antimotin", "bombero", "cyborg"]
+    },
+    // tipos: walker caminante · runner corredor · heavy bruto · spitter escupidor · bloater hinchado · screamer gritón
+    //        guardia · escolar · feriante · abuela · metrero (trabajador del metro) · delivery (repartidor) · punk
+    //        antimotin · bombero · quemado · cloaquero (de la alcantarilla) · reptante (se arrastra) · cyborg · enfermera
+    // abominaciones (jefes, en "abominaciones: [...]"): coro (El Coro, llama a la horda) · madre (La Madre, ácido y revienta)
+    //        tejedor (El Tejedor, araña que salta) · cosido (El Cosido, golpes al suelo seguidos) · boca (La Boca, escupe ácido)
+    //        cableado (El Cableado, descarga en círculo azul más grande) · colmena (La Colmena, suelta crías) · desollado (El Desollado, salta)
+    lista: [
+      { nombre: "Los primeros",  tipos: { walker: 6 } },
+      { nombre: "Vienen corriendo", tipos: { walker: 8, runner: 3 }, abominaciones: ["desollado"] },
+      { nombre: "El Capataz",    tipos: { walker: 6, runner: 2, spitter: 2 }, minijefe: true, abominaciones: ["madre", "tejedor"] },
+      { nombre: "La podredumbre", tipos: { walker: 8, runner: 3, heavy: 2, spitter: 2, bloater: 2, screamer: 1 }, abominaciones: ["cosido", "colmena", "boca"] },
+      { nombre: "La Amalgama",   tipos: { walker: 6, runner: 2, bloater: 2 }, jefe: true, abominaciones: ["coro", "cableado"] }
+    ]
+  },
+
+  /* ---- Mundo y gráficos ---- */
+  mundo: {
+    colorNiebla: 0x0b1622,
+    densidadNiebla: 0.0075,  // más alto = niebla más espesa y se ve menos lejos
+    campoVision: 62,         // grados
+    distanciaMaxCamara: 900, // m
+    gotasLluvia: 520,
+    radioDetallePC: 380,     // m: más allá, los edificios detallados se ocultan
+    radioDetalleTactil: 260  // lo mismo en celulares y tablets
+  }
+};
