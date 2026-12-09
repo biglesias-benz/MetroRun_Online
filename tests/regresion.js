@@ -16,6 +16,26 @@ async function abrir(b, url = URL) {
   return { p, errs };
 }
 
+async function completarRescate(p) {
+  return p.evaluate(() => {
+    const {campaign:C,enemies}=__cv;
+    const point = id => C.points.find(p=>p.shared===id);
+    if(C.worldSnapshot().rescue.phase==="find")point("templeContact").fn();
+    for(const e of enemies.slice())removeEnemy(e);
+    C.update(.05);
+    if(C.worldSnapshot().rescue.phase==="clear")point("templeEscort").fn();
+    for(let i=0;i<24;i++){
+      const progress=C.worldSnapshot().rescue.progress;
+      respawnAt(-844+21*progress,.42,15);
+      C.update(.3);
+    }
+    const returned=C.worldSnapshot().rescue.phase==="return";
+    respawnAt(44,.02,-39);
+    C.update(.05);
+    return returned&&C.worldSnapshot().rescue.phase==="done";
+  });
+}
+
 const PRUEBAS = {
   // abrir index.html con doble clic (file://), sin servidor
   async archivo(b) {
@@ -42,15 +62,16 @@ const PRUEBAS = {
   async campana(b) {
     const { p, errs } = await abrir(b);
     await p.evaluate(() => { CONFIG.oleadas.lista = []; CONFIG.oleadas.prueba = false; }); await p.click('[data-character=medic]'); await p.waitForTimeout(1500);
-    const r = await p.evaluate(async () => { const C = __cv.campaign, B = __cv.backpack, w = ms => new Promise(r => setTimeout(r, ms));
-      for (const pt of C.points.slice()) if (!pt.used && !/viajar|salir/i.test(pt.txt)) { try { pt.fn(); } catch (e) {} }
-      if (B.quantity('pistol')) B.use('pistol');
-      for (const e of __cv.enemies.slice()) __cv.scene.remove(e.g); __cv.enemies.length = 0; await w(300);
-      for (const pt of C.points.slice()) if (!pt.used && !/viajar|salir/i.test(pt.txt)) { try { pt.fn(); } catch (e) {} }
-      const g = C.points.find(pt => /viajar/i.test(pt.txt)); if (g) g.fn(); await w(2500);
-      return { armado: B.armed, arena: C.arena(), estacion: document.getElementById('campaignStation').textContent }; });
+    const rescue=await completarRescate(p);
+    const r=await p.evaluate(()=>{
+      const {campaign:C,backpack:B}=__cv;
+      C.points.find(p=>/armario de emergencia/i.test(p.txt)).fn();
+      B.use("pistol");
+      C.points.find(p=>/viajar/i.test(p.txt)).fn();
+      return {armado:B.armed,arena:C.arena(),estacion:document.getElementById("campaignStation").textContent};
+    });
     await p.screenshot({ path: path.join(OUT, 'campana-estacion2.png') }); await p.close();
-    return Object.assign({ ok: !errs.length && r.armado && r.arena && /^2\//.test(r.estacion), errores: errs }, r);
+    return Object.assign({ ok: rescue && !errs.length && r.armado && r.arena && /^2\//.test(r.estacion), errores: errs }, r);
   },
   async clases(b) {
     const { p, errs } = await abrir(b);
@@ -64,12 +85,64 @@ const PRUEBAS = {
       B.add("carbine"); B.add("cells", 20); B.use("carbine");
       const reserve = B.quantity("cells");
       const loaded = B.shot() === null && B.reload() && B.shot()?.damage === 41 && B.quantity("cells") === reserve - 15;
-      C.points.find(pt => /armero del cruce/i.test(pt.txt)).fn();
+      C.points.find(pt => /armería interior/i.test(pt.txt)).fn();
       return { boost, loaded, saber: !!B.quantity("saber"), light: renderer.domElement.width === 960 && !fullEffects,
         interior: C.points.some(pt => /depósito del búnker/i.test(pt.txt)) };
     });
     await p.close();
     return { ok: !errs.length && Object.values(r).every(Boolean), ...r, errores: errs };
+  },
+  async mochilaRescate(b) {
+    const athlete=await abrir(b), singer=await abrir(b);
+    try{
+      const a=athlete.p, c=singer.p;
+      await a.click('[data-character=athlete]');
+      const access=await a.evaluate(()=>{
+        const points=__cv.campaign.points;
+        const start=__cv.st;
+        const blocked=(x,z)=>!!pointInBox(x,.75,z,.3);
+        const entry=Array.from({length:24},(_,i)=>-850+i).every(x=>!blocked(x,15));
+        const loot=points.filter(p=>/armería interior|reserva interior|insumos del equipo|chatarra y circuitos/i.test(p.txt));
+        return {entry,spawn:Math.abs(start.x-44)<3&&start.z<-30&&!blocked(start.x,start.z),loot:loot.every(p=>!blocked(p.x,p.z))};
+      });
+      await a.evaluate(()=>__cv.campaign.points.find(p=>/insumos del equipo/i.test(p.txt)).fn());
+      await a.keyboard.press('F3');
+      await a.locator('#backpackRecipes').getByRole('button',{name:'Fabricar'}).click();
+      await a.locator('[data-item=jumpShot]').click();
+      await a.keyboard.press('Digit4');
+      await a.screenshot({path:path.join(OUT,'mochila-accesos.png')});
+      await a.keyboard.press('F3');
+      await a.keyboard.press('Digit4');
+      const shot=await a.evaluate(()=>__cv.backpack.canJumpHigh&&__cv.backpack.quantity("jumpShot")===0);
+      await a.evaluate(()=>{
+        respawnAt(-835,.42,15,Math.PI/2);
+        Object.assign(cam,{fx:-835,fy:1.72,fz:15,pitch:.24,dist:4.5});
+      });
+      await a.waitForFunction(()=>Math.abs(player.position.x+835)<.2);
+      await a.screenshot({path:path.join(OUT,'templo-refugio.png')});
+      await a.evaluate(()=>respawnAt(-844,.42,15,Math.PI/2));
+      await a.waitForFunction(()=>useCur?.shared==="templeContact");
+      await a.keyboard.press('KeyE');
+      const defended=await a.evaluate(()=>__cv.campaign.worldSnapshot().rescue.phase==="defend"&&__cv.enemies.length===CONFIG.metro.rescate.guardia);
+      await c.click('[data-character=singer]');
+      await c.evaluate(()=>{
+        const B=__cv.backpack;
+        B.add("powder");B.add("rounds",6);B.add("workshopPistol");
+        openBackpack();
+      });
+      await c.locator('#backpackRecipes li').filter({hasText:'Cartuchos'}).getByRole('button').click();
+      const enhanced=await c.evaluate(()=>{
+        const B=__cv.backpack;
+        B.use("workshopPistol");B.reload();
+        B.add("jumpShot");
+        const allyJump=B.use("jumpShot")&&B.canJumpHigh;
+        return allyJump&&Math.abs(B.shot().damage-32*CONFIG.metro.cantanteMultiplicador*CONFIG.metro.municionPotente)<.001;
+      });
+      const errors=[...athlete.errs,...singer.errs];
+      return {ok:!errors.length&&shot&&enhanced&&defended&&Object.values(access).every(Boolean),access,shot,enhanced,defended,errors};
+    } finally {
+      await athlete.p.close();await singer.p.close();
+    }
   },
   async limiteSala() {
     const { WebSocket } = require('ws');
@@ -108,42 +181,48 @@ const PRUEBAS = {
       await g.fill('#metroNick','Diego');
       await h.click('[data-character=medic]');
       await g.click('[data-character=engineer]');
-      await g.waitForFunction(() => __cv.enemies.some(e => e.replica));
       await h.waitForFunction(() => coop.peers.length === 1);
+      const loot=async p=>p.evaluate(()=>{
+        const C=__cv.campaign;
+        C.points.find(p=>/chatarra y circuitos/i.test(p.txt)).fn();
+        C.points.find(p=>/insumos del equipo/i.test(p.txt)).fn();
+        return [__cv.backpack.quantity("scrap"),__cv.backpack.quantity("medical"),__cv.backpack.hasWeapon];
+      });
+      const [hostLoot,guestLoot]=await Promise.all([loot(h),loot(g)]);
+      const equalLoot=JSON.stringify(hostLoot)===JSON.stringify(guestLoot)&&hostLoot[2]===false;
       await h.evaluate(() => openBackpack());
       await h.click('#backpackRecipes button');
-      const crafted = await h.evaluate(() => __cv.backpack.quantity("medkit") === 2);
+      const crafted = await h.evaluate(() => __cv.backpack.quantity("medkit") === 1);
+      await h.locator('[data-item=medkit]').click();
       await h.getByRole('button',{name:'Entregar',exact:true}).click();
-      await g.waitForFunction(() => __cv.backpack.quantity("medkit") === 2);
+      await g.waitForFunction(() => __cv.backpack.quantity("medkit") === 1);
       await h.locator('#backpackClose').click();
-      await g.evaluate(() => {
-        const { campaign:C } = __cv;
-        C.points.find(p => /caja eléctrica/i.test(p.txt)).fn();
-        C.points.find(p => /banco de trabajo/i.test(p.txt)).fn();
-      });
-      await g.locator('#backpackRecipes li').filter({hasText:'Clavadora de taller'}).getByRole('button').click();
+      await g.evaluate(()=>__cv.campaign.points.find(p=>/banco de trabajo/i.test(p.txt)).fn());
+      await g.locator('#backpackRecipes li').filter({hasText:'Pistola de taller'}).getByRole('button').click();
+      await g.locator('#backpackRecipes li').filter({hasText:'Cartuchos'}).getByRole('button').click();
       await g.locator('#backpackClose').click();
-      await g.evaluate(() => __cv.backpack.give("nailer"));
-      await h.waitForFunction(() => __cv.backpack.quantity("nailer") === 1);
-      await h.evaluate(() => ZA.onda(36,10,{max:9}));
-      await g.waitForFunction(() => ZA.count > 0);
-      const first = await g.evaluate(() => __cv.enemies[0].netId);
-      await g.evaluate(() => {
-        for (const e of __cv.enemies) coop.hit(e,e.hp,false);
+      await g.evaluate(()=>{
+        const receiver=coop.nearby()[0].id;
+        __cv.backpack.give("workshopPistol",receiver);
+        __cv.backpack.give("rounds",receiver,12);
       });
-      await h.waitForFunction(() => __cv.enemies.length === 0);
-      await g.waitForFunction(id => !__cv.enemies.some(e => e.netId === id),first);
-      await Promise.all([h,g].map(p => p.evaluate(() => {
-        const {campaign:C,backpack:B}=__cv;
-        C.points.find(p => /armero de emergencia/i.test(p.txt)).fn();
-        B.use("pistol");
-        respawnAt(44,.02,-39);
-      })));
+      await h.waitForFunction(()=>__cv.backpack.quantity("workshopPistol")===1&&__cv.backpack.quantity("rounds")===12);
+      await h.evaluate(()=>{__cv.backpack.use("workshopPistol");__cv.backpack.reload();});
+      await Promise.all([h,g].map(p=>p.evaluate(()=>respawnAt(-844,.42,15))));
+      await h.waitForFunction(()=>coop.peers[0]?.x < -840);
+      await g.evaluate(()=>__cv.campaign.points.find(p=>p.shared==="templeContact").fn());
+      await g.waitForFunction(()=>__cv.enemies.some(e=>e.replica));
+      await h.evaluate(()=>ZA.onda(-830,15,{max:9}));
+      await g.waitForFunction(()=>ZA.count>0);
+      await g.evaluate(()=>{for(const e of __cv.enemies)coop.hit(e,e.hp,false);});
+      await h.waitForFunction(()=>__cv.campaign.worldSnapshot().rescue.phase==="clear");
+      const rescue=await completarRescate(h);
+      await g.evaluate(()=>respawnAt(44,.02,-39));
       await h.waitForFunction(() => coop.readyAt({x:44,y:0,z:-40}));
       await h.evaluate(() => __cv.campaign.points.find(p => /viajar/i.test(p.txt)).fn());
       await g.waitForFunction(() => __cv.campaign.index === 1);
       await g.screenshot({path:path.join(OUT,'cooperativo.png')});
-      return { ok: crafted && !host.errs.length && !guest.errs.length, crafted, errores: [...host.errs,...guest.errs] };
+      return { ok: equalLoot && crafted && rescue && !host.errs.length && !guest.errs.length, equalLoot, crafted, rescue, errores: [...host.errs,...guest.errs] };
     } finally {
       await g.close(); await h.close();
     }
@@ -210,10 +289,9 @@ const PRUEBAS = {
   async hud(b) {
     const { p, errs } = await abrir(b);
     await p.evaluate(() => { CONFIG.oleadas.primeraEspera = 1; CONFIG.oleadas.prueba = true; }); await p.click('[data-character=medic]'); await p.waitForTimeout(1500);
-    await p.evaluate(() => { const C = __cv.campaign, B = __cv.backpack;
-      for (const pt of C.points.slice()) if (!pt.used && /armer|pistol/i.test(pt.txt)) { try { pt.fn(); } catch (e) {} }
-      if (B.quantity('pistol')) B.use('pistol'); });
-    await p.waitForTimeout(4000);
+    await completarRescate(p);
+    await p.evaluate(()=>{__cv.backpack.add("pistol");__cv.backpack.use("pistol");});
+    await p.waitForFunction(()=>__cv.enemies.some(e=>e.boss||e.abom));
     await p.evaluate(() => { __cv.st.hp *= 0.62; const e = __cv.enemies.find(e => e.boss) || __cv.enemies.find(e => e.abom); if (e) e.hp = e.max * 0.55; });
     await p.waitForTimeout(400); await p.screenshot({ path: path.join(OUT, 'hud-campana.png') });
     const r = await p.evaluate(() => ({ zombis: __cv.enemies.length, barraJefe: !document.getElementById('bossbar').hidden, jefe: document.getElementById('bbn').textContent, rol: document.getElementById('pwrap').dataset.role }));

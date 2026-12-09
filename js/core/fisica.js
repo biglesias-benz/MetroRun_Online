@@ -15,7 +15,7 @@ function land(imp){if(imp>4){st.sq=1-Math.min(0.38,imp*0.028);st.sqv=0;st.shake=
 function physics(dt,inp){
   const s=st;s.wallTouch=false;if(inp.reset)respawn();
   const athlete=campaign?.athlete;
-  const jumpVelocity=P.jumpVel*(athlete?1.6:1);
+  const jumpVelocity=P.jumpVel*(athlete||campaign?.active()&&backpack.canJumpHigh?1.6:1);
   const speedBoost=athlete?1.18:1;
   const sp0=Math.hypot(s.vx,s.vz);
   const fx=-Math.sin(cam.yaw),fz=-Math.cos(cam.yaw),rx=Math.cos(cam.yaw),rz=-Math.sin(cam.yaw);

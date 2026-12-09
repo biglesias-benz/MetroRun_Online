@@ -2,7 +2,7 @@
 "use strict";
 const coop = (() => {
   const peers = new Map(), pendingGifts = new Map(), empty = [];
-  const shareable = new Set(["medkit", "saber", "carbine", "nailer", "coil", "cells", "plates"]);
+  const shareable = new Set(["medkit","energy","jumpShot","kit","workshopPistol","suppressed","guardPistol","templeBlade","pistol","saber","carbine","nailer","coil","cells","rounds","amplified","plates","vest","medical","concentrate","powder","scrap","circuit"]);
   const info = $("metroRoomInfo"), startInfo = $("metroLobbyInfo"), invite = $("metroInvite");
   const inviteField = $("metroInviteField");
   let socket, room, latest, role, nick, nextSend = 0, count = 1, giftRef = 0;
@@ -138,7 +138,7 @@ const coop = (() => {
         let peer = peers.get(msg.id);
         if (!peer) {
           const name=typeof p.nick==="string"&&p.nick.trim()?p.nick.slice(0,18):campaign.characters[p.role].name;
-          peer={id:msg.id,...avatar(p.role,name)};
+          peer={id:msg.id,name,role:p.role,...avatar(p.role,name)};
           peer.model.position.set(p.x,p.y,p.z);
           scene.add(peer.model);
           peers.set(msg.id, peer);
@@ -176,10 +176,12 @@ const coop = (() => {
       case "gift": {
         const source = peers.get(msg.id);
         const accepted = role && source && source.station === campaign.index &&
-          shareable.has(msg.item) && backpack.room(msg.item) > 0 &&
+          shareable.has(msg.item) && Number.isInteger(msg.amount) && msg.amount>0 &&
+          backpack.canReceive(msg.item) && backpack.room(msg.item)>=msg.amount &&
           Math.hypot(source.x-st.x,source.y-st.y,source.z-st.z) <= CONFIG.metro.alcanceEntrega + 1;
         if (accepted) {
-          backpack.add(msg.item);
+          backpack.add(msg.item,msg.amount);
+          backpack.refresh();
           toast("RECIBISTE · " + backpack.items[msg.item].name);
         }
         send({ type: "giftResult", to: msg.id, ref: msg.ref, accepted: !!accepted });
@@ -189,7 +191,7 @@ const coop = (() => {
         const gift = pendingGifts.get(msg.ref);
         if (!gift || (msg.id && gift.to !== msg.id)) break;
         pendingGifts.delete(msg.ref);
-        backpack.finishGift(gift.item, msg.accepted);
+        backpack.finishGift(gift.item,gift.amount,msg.accepted===true);
         break;
       }
     }
@@ -265,17 +267,19 @@ const coop = (() => {
       return this.peers.length === count - 1 && this.peers.every(p =>
         Math.hypot(p.x-gate.x,p.y-gate.y,p.z-gate.z) < 10);
     },
-    give(item) {
-      if (!this.connected || !shareable.has(item) || backpack.quantity(item) < 1) return false;
-      let target, distance = CONFIG.metro.alcanceEntrega;
-      for (const p of this.peers) {
-        const d = Math.hypot(p.x-st.x,p.y-st.y,p.z-st.z);
-        if (d <= distance) { target = p; distance = d; }
-      }
-      if (!target) { toast("ACÉRCATE A UN COMPAÑERO PARA COMPARTIR"); return false; }
-      const ref = ++giftRef;
-      if (!send({ type: "gift", item, ref, to: target.id })) return false;
-      pendingGifts.set(ref, { item, to: target.id });
+    canShare(item){return shareable.has(item);},
+    nearby(){
+      return this.peers.filter(p=>Math.hypot(p.x-st.x,p.y-st.y,p.z-st.z)<=CONFIG.metro.alcanceEntrega)
+        .sort((a,b)=>Math.hypot(a.x-st.x,a.y-st.y,a.z-st.z)-Math.hypot(b.x-st.x,b.y-st.y,b.z-st.z));
+    },
+    give(item,recipient,amount){
+      if(!this.connected||!shareable.has(item)||backpack.quantity(item)<amount)return false;
+      const nearby=this.nearby();
+      const target=recipient?nearby.find(peer=>peer.id===recipient):nearby.length===1?nearby[0]:null;
+      if(!target){toast(nearby.length?"ELIGE UN COMPAÑERO":"ACÉRCATE A UN COMPAÑERO PARA COMPARTIR");return false;}
+      const ref=++giftRef;
+      if(!send({type:"gift",item,amount,ref,to:target.id}))return false;
+      pendingGifts.set(ref,{item,amount,to:target.id});
       return true;
     }
   };

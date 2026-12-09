@@ -53,7 +53,9 @@ window.createMetroCampaign = function ({
   let station = -1, nextEnemyId = 0, remoteGoal = "";
   let character;
   let deaths = 0, won = false;
-  let death, task, gate;
+  let death, task, gate, rescue, civilians=[], rescuePoints=[];
+  const temple={x:-844,z:15,exitX:-823};
+  const metroSpawn={x:44,z:-33};
   const IMPS = []; // jefes con un golpe al suelo en curso (cada uno con su círculo)
   const standardTask = { kind: "clear", done: true };
   const active = () => station >= 0;
@@ -591,9 +593,83 @@ window.createMetroCampaign = function ({
     for (const o of enemies.slice()) if (Math.hypot(o.x-e.x, o.z-e.z) < 3.6) hitEnemy(o, 80, o.x-e.x, o.z-e.z, 8, .4);
   }
 
+  function buildRescue(){
+    rescue={phase:"find",progress:0};
+    civilians=[];
+    const guideColor=0x8cffbd;
+    const types=["secretary","medic","engineer","athlete"];
+    for(let i=0;i<CONFIG.metro.rescate.civiles;i++){
+      const role=types[i%types.length];
+      const model=new THREE.Group();
+      model.add(remoteCampaignAvatar(role,characters[role]));
+      model.rotation.y=Math.PI/2;
+      group.add(model);
+      civilians.push(model);
+    }
+    const leader=sign("Últimos sobrevivientes",temple.x,2.55,temple.z,"#8cffbd",4);
+    const contact={shared:"templeContact",x:temple.x,y:0,z:temple.z,r:4,height:1.3,
+      color:guideColor,parts:[leader],txt:"Hablar con los sobrevivientes",used:false,fn(){
+        if(rescue.phase!=="find")return;
+        rescue.phase="defend";contact.used=true;
+        for(let i=0;i<CONFIG.metro.rescate.guardia;i++){
+          const e=makeZombie(temple.exitX+6+(i%2)*4,temple.z+(i-2.5)*2,i%3===0?"runner":"walker");
+          e.aggro=1;
+        }
+        toast("¡DEFIENDE EL TEMPLO! · LIMPIA LA SALIDA","#ffd681");
+      }};
+    const escort={shared:"templeEscort",x:temple.x,y:0,z:temple.z,r:4,height:1.3,color:guideColor,
+      txt:"Guiar al grupo por la salida",used:true,fn(){
+        if(rescue.phase!=="clear")return;
+        rescue.phase="escort";escort.used=true;
+        toast("ACOMPAÑA A LOS SOBREVIVIENTES HASTA LA SALIDA ESTE","#aaffdb");
+      }};
+    rescuePoints=[contact,escort];
+    points.push(...rescuePoints);
+    showRescue();
+  }
+
+  function showRescue(){
+    if(!rescue||station!==0||!rescuePoints.length)return;
+    const {phase,progress}=rescue;
+    const [contact,escort]=rescuePoints;
+    contact.used=phase!=="find";
+    escort.used=phase!=="clear";
+    contact.parts[0].visible=!contact.used;
+    civilians.forEach((model,i)=>{
+      model.visible=phase!=="done"&&phase!=="return";
+      model.position.set(lerp(temple.x,temple.exitX,progress)-i*.25,.15,temple.z+(i-1.5)*1.1);
+      model.rotation.y=-Math.PI/2;
+      model.children[0].rotation.z=phase==="escort"?Math.sin(progress*105+i)*.04:0;
+    });
+  }
+
+  function updateRescue(dt){
+    if(station!==0||!rescue)return;
+    if(rescue.phase==="defend"&&!enemies.length){
+      rescue.phase="clear";
+      toast("SALIDA DESPEJADA · VUELVE POR EL GRUPO","#aaffdb");
+    }
+    if(rescue.phase==="escort"){
+      const x=lerp(temple.x,temple.exitX,rescue.progress);
+      if([st,...coop.peers].some(p=>Math.hypot(p.x-x,p.z-temple.z)<10&&Math.abs(p.y)<3)){
+        rescue.progress=Math.min(1,rescue.progress+dt/CONFIG.metro.rescate.salida);
+      }
+      if(rescue.progress>=1){
+        rescue.phase="return";
+        toast("SOBREVIVIENTES A SALVO · REGRESEN AL METRO","#aaffdb");
+      }
+    }
+    if(rescue.phase==="return"&&Math.hypot(st.x-metroSpawn.x,st.z-metroSpawn.z)<34){
+      rescue.phase="done";
+      setupTask(0);
+    }
+    showRescue();
+  }
+
   function update(dt) {
     if (!active()) return;
     if (coop.guest) { ZA.update(dt); return; }
+    updateRescue(dt);
     for (const o of IMPS.slice()) if (!enemies.includes(o)) clearImpact(o); // jefe muerto a medio golpe
     if (typeof ZA !== "undefined") ZA.update(dt);
     separate();
@@ -622,7 +698,7 @@ window.createMetroCampaign = function ({
     for (const object of group.children.slice()) {
       if (object.isInstancedMesh) object.dispatchEvent({ type: "dispose" });
       if (object.isSprite) { object.material.map.dispose(); object.material.dispose(); }
-      else if (object.geometry !== cube) { object.geometry.dispose(); object.material.dispose(); }
+      else if (object.geometry && object.geometry !== cube) { object.geometry.dispose(); object.material.dispose(); }
       group.remove(object);
     }
     station = index;
@@ -630,26 +706,27 @@ window.createMetroCampaign = function ({
     death = null;
     const [name, landmark, theme] = route[index];
     if (index > 0) { buildArena(theme, landmark); batchArena(); }
-    const entry = index === 0 ? [24, 12] : [0, 48];
+    const entry = index === 0 ? [metroSpawn.x, metroSpawn.z] : [0, 48];
     respawnAt(entry[0]+coop.spawnOffset, .02, entry[1], index === 0 ? -.55 : 0);
     st.invuln = 2;
     const exit = index === 0 ? [44, -40] : [0, -51];
     if (index === 0) {
-      loot(24, 8, { pistol: 1 }, "Armero de emergencia");
-      loot(28, 11, { vest: 1 }, "Casillero de protección", 0x6be6ff);
-      loot(28, 5, { medical: 2, medkit: 1, energy: 1 }, "Botiquín de calle", 0x78ffb5);
-      loot(18, 12, { scrap: 3, circuit: 1, cells: 14 }, "Caja eléctrica", 0x7fbeff);
-      workbench(20, 17);
+      loot(40, -31, { scrap: 24, circuit: 8 }, "Chatarra y circuitos del metro",0x7fbeff);
+      loot(47, -31, { medical: 6, concentrate: 6, powder: 6 }, "Insumos del equipo",0x78ffb5);
+      workbench(44, -36);
       rooftop(32, 18);
       rooftop(307, -45);
-      loot(311, -64, { carbine: 1, cells: 20, medical: 4 }, "Depósito del búnker", 0x78ffb5);
-      loot(-6, 8, { saber: 1, rounds: 12 }, "Armero del cruce");
-      loot(49, -36, { scrap: 5, circuit: 2, cells: 18 }, "Reserva del metro");
-      loot(61, -15, { medical: 2, rounds: 16, energy: 1 }, "Suministros de la plaza", 0x78ffb5);
-      if (!coop.guest) { makeZombie(29, -5); makeZombie(40, -22); }
+      loot(311, -64, { vest:1,carbine:1,cells:20,medical:4 }, "Depósito del búnker",0x78ffb5);
+      loot(-6, 8, { scrap: 6, circuit: 2,medical:2 }, "Materiales del cruce");
+      loot(61, -15, { medical: 2, concentrate:2,powder:2 }, "Suministros de la plaza",0x78ffb5);
+      loot(-848, 8, { saber:1,guardPistol:1,rounds:12 }, "Armería interior del templo");
+      loot(-850, 23, { templeBlade:1,medkit:2,energy:1,powder:2 }, "Reserva interior del refugio",0x78ffb5);
+      loot(-838,23,{pistol:1,rounds:12}, "Armario de emergencia del refugio");
+      buildRescue();
     } else {
+      rescue=null;civilians=[];rescuePoints=[];
       const corner = index % 2 ? 32 : -32;
-      loot(corner, -49, { cells: 18, rounds: 12, medical: 2 }, "Reserva de la estación");
+      loot(corner, -49, { cells: 18, rounds: 12, medical: 2, concentrate:2, powder:2 }, "Reserva de la estación");
       loot(-corner, 45, { scrap: 3, circuit: 1, medical: 2 }, "Suministros del perímetro");
       if (index % 3 === 1) {
         block(group, 29, 0, 25, 8, 3, .4, 0x445467, true);
@@ -678,7 +755,7 @@ window.createMetroCampaign = function ({
         if (!coop.guest) makeZombie(0, -34, "boss");
       }
     }
-    setupTask(index);
+    if(index>0)setupTask(index);else task={kind:"rescue",done:false};
     if (coop.guest) for (const point of points) {
       if (point.shared) point.fn = () => coop.interact(point.shared);
     }
@@ -688,7 +765,7 @@ window.createMetroCampaign = function ({
       txt: next ? "Viajar a " + next[0] : "Salir de Vicente Valdés", fn() {
         if (st.hp <= 0 || won) return;
         if (coop.guest) { toast("EL ANFITRIÓN ABRE EL METRO CUANDO EL EQUIPO ESTÉ CERCA"); return; }
-        if (!backpack.quantity("pistol")) { toast("RECOGE LA PISTOLA DE RESPALDO EN EL ARMERO"); return; }
+        if (rescue&&rescue.phase!=="done") { toast("PRIMERO RESCATA A LOS SOBREVIVIENTES DEL TEMPLO"); return; }
         if (!backpack.armed) { toast("EQUIPA UN ARMA · I"); return; }
         if (!task.done) { toast("COMPLETA EL OBJETIVO DE LA ESTACIÓN"); return; }
         if (enemies.length) { toast("DESPEJA LA ZONA PARA ABRIR EL ACCESO"); return; }
@@ -713,12 +790,13 @@ window.createMetroCampaign = function ({
   }
 
   function respawn() {
-    const at = death || (arena() ? { x: 0, y: .02, z: 48 } : { x: 24, y: .02, z: 12 });
+    const at = arena() ? death || { x: 0, y: .02, z: 48 }
+      : { x: metroSpawn.x+coop.spawnOffset, y: .02, z: metroSpawn.z };
     respawnAt(at.x, Math.max(.02, at.y), at.z);
     if (death) {
       clearCombat(false);
       death = null;
-      toast("VOLVISTE AL LUGAR DE TU CAÍDA", "#ffad95");
+      toast(arena()?"VOLVISTE AL LUGAR DE TU CAÍDA":"VOLVISTE AL METRO PLAZA DE MAIPÚ", "#ffad95");
     }
   }
 
@@ -766,12 +844,19 @@ window.createMetroCampaign = function ({
     if (bb) { if (bb.hidden === !!boss) bb.hidden = !boss;
       if (boss) { const n = (boss.name || "Zombi Supremo").toUpperCase(), w = Math.max(0, boss.hp/boss.max*100).toFixed(1) + "%", f = document.getElementById("bbi"), t = document.getElementById("bbn");
         if (t.textContent !== n) t.textContent = n; if (f.style.width !== w) f.style.width = w; } }
-    let goal = !backpack.quantity("pistol") ? "Revisa el armero para conseguir la pistola"
-      : !backpack.armed ? "Equipa un arma en la mochila · I"
+    const rescueGoals={
+      find:backpack.hasWeapon?"Templo Votivo · entra por el este y habla con el grupo (M)":"Reúne insumos en el metro o equípate en el Templo Votivo (M)",
+      defend:"Protege la salida del templo · elimina a los zombis",
+      clear:"Vuelve dentro y guía a los sobrevivientes · E",
+      escort:"Acompaña al grupo hasta la salida este",
+      return:"Rescate completo · vuelve al metro Plaza de Maipú (M)"
+    };
+    let goal = rescueGoals[rescue?.phase]
+      || (!backpack.armed ? "Equipa un arma en la mochila · I"
       : task.kind === "fuse" && !task.done ? (task.found ? "Instala el fusible en el generador" : "Busca el fusible")
       : task.kind === "waves" && !task.done ? (coop.guest ? remoteGoal : wavesGoal())
       : task.kind === "radio" && !task.done ? (task.started ? "Mantente con vida · " + Math.ceil(task.time) + " s" : "Envía la señal desde la radio")
-      : enemies.length ? "Despeja la estación" : gate.txt + " · E";
+      : enemies.length ? "Despeja la estación" : gate.txt + " · E");
     if (status.textContent !== text) status.textContent = text;
     if (objective.textContent !== goal) objective.textContent = goal;
 
@@ -800,7 +885,7 @@ window.createMetroCampaign = function ({
   function worldSnapshot() {
     const round = n => Math.round(n*100)/100;
     return {
-      index: station, task, won, progress: [prog.lvl,prog.xp,prog.kills],
+      index: station, task, rescue, won, progress: [prog.lvl,prog.xp,prog.kills],
       goal: task.kind === "waves" ? wavesGoal() : "",
       used: points.filter(p => p.shared && p.used).map(p => p.shared),
       enemies: enemies.map(e => [
@@ -819,9 +904,11 @@ window.createMetroCampaign = function ({
     }
     [prog.lvl,prog.xp,prog.kills] = world.progress;
     task = world.task;
+    rescue=world.rescue;
+    showRescue();
     remoteGoal = world.goal;
     for (const point of points) {
-      if (!point.shared || !world.used.includes(point.shared)) continue;
+      if (!point.shared || rescuePoints.includes(point) || !world.used.includes(point.shared)) continue;
       point.used = true;
       for (const part of point.parts || []) part.visible = false;
     }

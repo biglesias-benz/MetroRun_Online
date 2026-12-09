@@ -7,16 +7,16 @@ En Claude Code: abre esta carpeta (`cd Documents\cyber-vet-web` y luego `claude`
 Descomprime el proyecto y abre `index.html` en el navegador. Elige un personaje para iniciar la campaña. El botón **Exploración original** abre la versión anterior.
 
 - **WASD** para moverte y **E** para recoger suministros o tomar el metro.
-- **Clic izquierdo** o **1** para disparar después de recoger el arma inicial.
-- **M** para ver el mapa. Los puntos amarillos, celestes y verdes claros corresponden al arma, la protección y los botiquines. El acceso aparece en verde más intenso.
-- El acceso a la siguiente estación se abre al eliminar los zombis del sector. El progreso de la campaña dura mientras esté abierta la partida.
+- **Clic izquierdo** ataca con el arma equipada. **Z** o clic derecho usa el pulso, **X** llama al perro y **G** activa el vínculo cuando esa habilidad está disponible.
+- **M** abre el mapa. Busca el marcador verde del **Templo Votivo**, al oeste del metro inicial. Los sobrevivientes esperan dentro de la nave con entrada por el este.
+- Empieza en el **metro Plaza de Maipú** con cajas personales de materiales. Si caes en Maipú, reapareces en ese metro con tu mochila. Fabriquen equipo, lleguen al templo, hablen con los sobrevivientes, despejen a los zombis y acompañen al grupo hasta la salida este. Después vuelvan al metro para continuar con las oleadas y el viaje de la campaña.
 
 ### Profesiones, mochila y objetivos
 
-- **I** abre la mochila. Allí puedes equipar armas y chalecos, curarte, recuperar aguante y usar kits de calibración. **H** usa un botiquín del inventario si te falta vida.
+- **F3** o **I** abre la mochila por categorías. Selecciona un objeto y presiona **1–4** para asignarlo. Fuera de la mochila, usa el mismo número para equiparlo o consumirlo. **H** sigue usando un botiquín.
 - El **Atleta** corre más rápido, gasta menos aguante al esprintar y llega a los alijos altos con un doble salto. Mantén **Espacio** para ganar altura y vuelve a pulsarlo cerca del punto más alto.
 - El **Ingeniero** usa los bancos marcados «Taller» con **E**. Fabrica armas, placas y celdas con chatarra y circuitos de las cajas de mantenimiento. Hay un banco cerca del punto de inicio.
-- La pistola de respaldo siempre puede disparar. Las armas especiales usan cargadores de celdas. Lleva la pistola contigo antes de dejar Maipú.
+- Con **R** recargas las armas que usan cartuchos o celdas. En la armería y el armario del templo hay armas alternativas y una pistola de respaldo con munición ilimitada.
 - Algunas estaciones requieren buscar un fusible y reparar el generador. En otras, usa la radio y resiste los refuerzos hasta que se confirme la señal. El objetivo sale bajo el nombre de la estación.
 
 ## MetroRun cooperativo · 1 a 5 jugadores
@@ -43,12 +43,12 @@ Mantén abierta la pestaña de quien crea la sala. Ese navegador simula los zomb
 - **E** revisa cajas, usa bancos y completa objetivos. Busca suministros en el búnker de Maipú, los accesos del metro, los bordes del mapa, las bodegas y los techos.
 - **I** abre la mochila. Equipa el sable para atacar cerca sin gastar munición. Las armas con cargador usan **R** para cargar celdas o cartuchos desde la reserva. La pistola de respaldo conserva munición ilimitada.
 - **Médico**. Fabrica botiquines con insumos médicos desde la mochila. Los botiquines le curan más vida al usarlos.
-- **Ingeniero**. Fabrica armas, placas y celdas en el taller con chatarra y circuitos.
-- **Atleta**. Mantiene la agilidad y el doble salto alto. Solo él puede abrir los alijos de torre y usar el gel de impulso, que repone aguante y un salto aéreo.
-- **Secretaria**. Empieza con una pistola silenciada exclusiva. Al impactar, alerta al zombi alcanzado, y su mochila admite más suministros.
-- **Cantante**. Causa un 65 % más de daño con armas, incluido el sable.
+- **Ingeniero**. Usa el taller del metro para fabricar pistolas, sables, munición y protecciones. Entrega las armas de a una y la munición en la cantidad elegida.
+- **Atleta**. Fabrica un **shot de salto** por cada dos concentrados. Puede llevar hasta tres y entregarlos a cualquier aliado. Cada shot da 45 segundos de salto alto. Conserva sus alijos y su gel exclusivo.
+- **Secretaria**. Su mochila admite más suministros y puede equipar la pistola silenciada que fabrica el Ingeniero.
+- **Cantante**. Mejora cartuchos o celdas con compuesto de carga. La munición resultante aumenta un 35 % el daño del disparo y se prioriza en la recarga. Conserva su bonificación de daño con armas.
 - **Luchadora**. Conserva su protección natural y su bonificación de daño.
-- Para compartir un botiquín, un arma de equipo, celdas o placas, ponte a menos de cuatro metros de un aliado y pulsa **Entregar** en la mochila. El objeto va al aliado más cercano si tiene espacio.
+- Para compartir, ponte a cuatro metros o menos de un aliado, selecciona el objeto en la mochila, elige el nick y la cantidad, y pulsa **Entregar**. Los compañeros no reciben daño de tus disparos ni del sable.
 
 ## Nombres, ajustes y comunicación
 

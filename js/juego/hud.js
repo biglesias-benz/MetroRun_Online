@@ -208,7 +208,10 @@ function startGame(character){
     st.hp=hpMax();st.en=enMax();
     $("campaignHud").hidden=false;
     $("tbF").textContent="DISPARAR";
-    $("help").querySelector(".attack-name").textContent="disparar";
+    $("combatKeyboard").textContent="Clic · atacar | Z / clic derecho · pulso | X · perro | G · vínculo";
+    document.body.classList.add("metroCampaign");
+    $("metroHotbar").hidden=false;
+    ["Clic","Z","X","G"].forEach((key,i)=>skEl[i].d.querySelector(".k").textContent=key);
     $("help").querySelector(".pad-attack-name").textContent="disparo";
     skEl[0].d.querySelector(".n").textContent="DISPARO";skEl[0].d.classList.add("disparo");
     $("backpackOpen").hidden=false;

@@ -254,3 +254,24 @@ body[data-aim="dot"] #cross::before,body[data-aim="dot"] #cross::after { display
 body[data-aim="cross"] #cross::before,body[data-aim="cross"] #cross::after { content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#b1fff0; }
 body[data-aim="cross"] #cross::before { width:18px;height:2px; }
 body[data-aim="cross"] #cross::after { width:2px;height:18px; }
+
+/* Mochila de campaña y cuatro accesos rápidos. */
+#backpack section{width:min(900px,88vw);max-height:88vh;box-sizing:border-box}
+.metroInventoryHint{margin:.65em 0;color:#b3c6d7;font-size:.78em}
+.metroInventoryLayout{display:grid;grid-template-columns:minmax(0,2fr) minmax(180px,1fr);gap:1em}
+#backpackItems{min-width:0}
+#backpackItems h3{font-size:.85em;margin:.75em 0 .35em}
+.metroItemGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:.4em}
+#backpack .metroItem{aspect-ratio:1;display:grid;place-items:center;overflow-wrap:anywhere;text-align:center;font-size:.73em;border:1px solid #547083;border-radius:5px;background:#142438;padding:.35em;border-image:none}
+#backpack .metroItem[aria-pressed=true]{border-color:#78ebd5;background:#244458}
+#metroItemDetails{align-self:start;position:sticky;top:0;background:#0d1828;padding:.6em;border:1px solid #3d6175;border-radius:5px;font-size:.8em}
+#metroItemDetails li{display:flex;flex-wrap:wrap;gap:.45em}
+.metroSlotChoices{display:flex;align-items:center;flex-wrap:wrap;gap:.25em;margin:.45em 0}
+.metroGift select,.metroGift input{max-width:100%;min-width:0;background:#142438;color:#fff;border:1px solid #557b89;padding:.3em;font:inherit}
+.metroGift input{width:4.5em}
+#metroHotbar:not([hidden]){position:absolute;bottom:7.6em;left:50%;transform:translateX(-50%);display:flex;gap:.25em;pointer-events:none}
+#metroHotbar span{display:flex;align-items:center;gap:.3em;padding:.26em .35em;background:#101a2bec;border:1px solid #405a72;min-width:3.1em;color:#d9f2ff;font-size:.78em}
+#metroHotbar span.equipped{border-color:#8af3dd}
+#metroHotbar kbd{color:#80ead6}
+#metroJumpEffect:not(:empty){position:absolute;left:1em;top:8em;background:#101a2bec;border:1px solid #527b72;color:#9cffe6;padding:.35em .6em}
+.metroCampaign #campaignControls{bottom:5.1em}

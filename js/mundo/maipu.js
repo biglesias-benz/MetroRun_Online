@@ -407,12 +407,15 @@ const CROSS={mats:[]};
 function buildTemplo(){const C=[-845,20],cK=roofKey(0x5a5e68),cR=roofKey(0x4a4e58);
   lotSlab(-985,-705,-95,135,4,0x24282e);
   const tx=-890,tz=15;
-  for(const [dx,h] of [[-45,32],[-15,30],[15,14],[45,33]]){stack(tx+dx,0.15,tz,30,h,58,cK,cR);}
+  for(const [dx,h] of [[-45,32],[-15,30],[15,14]]){stack(tx+dx,0.15,tz,30,h,58,cK,cR);}
   rubble(tx+15,tz,14,40,14);rubble(tx+15,tz+34,9,22);fire(tx+15,14,tz,2,true);
   stack(tx-15,30.15,tz,64,8,42,cK,cR);stack(tx-20,38.15,tz,40,7,24,cK,cR);stack(tx+45,33.15,tz,22,6,36,cK,cR);
   for(let z=-20;z<=20;z+=5){flat(tx+60.08,4,tz+z,0.12,24,1.3,"e|"+hx(0x1a6a7a));}
-  flat(tx+60.1,0.15,tz,0.12,9,8,"e|"+hx(0x05090c));glowAt(0x22e8ff,tx+62,6,tz,14,14,0.25);lightAt(0x7ae8ff,tx+66,8,tz,0.8);
-  annex(tx+45,tz,30,58,2,1,0);
+  glowAt(0x22e8ff,tx+62,6,tz,14,14,0.25);lightAt(0x7ae8ff,tx+66,8,tz,0.8);
+  room(tx+45,tz,30,58,33,"e",cK,{dw:8,dh:5,roof:0x4a4e58});
+  annex(tx+45,tz+18,30,58,2,1,0);
+  for(const z of [tz-5,tz+5])lightAt(0xa0ffc0,tx+49,2.8,z,1.5);
+  tsign("REFUGIO","#a0ffc0",tx+60.2,6,tz,"e",7,1.1);
   const bx=-935,bz=-28;stack(bx,0.15,bz,20,88,20,cK,cR);stack(bx,88.15,bz,14,8,14,cK,cR);for(let y=10;y<84;y+=8)flat(bx+10.06,y,bz,0.1,5,1.2,"e|"+hx(0x1a6a7a));
   rubble(bx+14,bz+10,6,14);
   {const g=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:0x22f0ff,transparent:true,opacity:1,fog:false});

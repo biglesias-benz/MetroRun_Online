@@ -43,7 +43,11 @@ function readInput(){
   inp.jumpHeld=!!keys.Space;inp.jumpPressed=!!pressedK.Space;inp.slideHeld=!!keys.KeyC;inp.slidePressed=!!pressedK.KeyC;
   inp.sprintHeld=!!(keys.ShiftLeft||keys.ShiftRight);inp.reset=!!pressedK.KeyR&&!campaign?.active();
   inp.cx=((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0));inp.cy=((keys.ArrowDown?1:0)-(keys.ArrowUp?1:0));
-  inp.s1=!!keys.Digit1||mouseL;inp.s2=!!(pressedK.Digit2||pressedK.Mouse2);inp.s3=!!pressedK.Digit3;inp.s4=!!pressedK.Digit4;
+  const metro=campaign?.active();
+  inp.s1=(!metro&&!!keys.Digit1)||mouseL;
+  inp.s2=!!(pressedK[metro?"KeyZ":"Digit2"]||pressedK.Mouse2);
+  inp.s3=!!pressedK[metro?"KeyX":"Digit3"];
+  inp.s4=!!pressedK[metro?"KeyG":"Digit4"];
   for(const k in pressedK)delete pressedK[k];
   if(TOUCHDEV){if(Math.hypot(TCH.mx,TCH.mz)>0.04){inp.ix=TCH.mx;inp.iz=TCH.mz;}if(TCH.jump)inp.jumpHeld=true;if(TCH.jumpP)inp.jumpPressed=true;if(TCH.slide)inp.slideHeld=true;if(TCH.slideP)inp.slidePressed=true;
     if(TCH.sprint)inp.sprintHeld=true;if(TCH.fire)inp.s1=true;if(TCH.s2)inp.s2=true;if(TCH.s3)inp.s3=true;if(TCH.s4)inp.s4=true;TCH.jumpP=TCH.slideP=TCH.s2=TCH.s3=TCH.s4=false;}

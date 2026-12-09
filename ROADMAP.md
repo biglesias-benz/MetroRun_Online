@@ -429,6 +429,16 @@ No probado: micrófonos físicos en distintos PCs ni una sesión en un alojamien
 
 Siguiente paso exacto: subir el paquete jugable a un repositorio y conectarlo como Web Service de Node.js en Render. Crear una sala en la dirección HTTPS y probar micrófonos y combate desde dos casas.
 
+### 2026-12-08 · Codex — Rescate del Templo Votivo y mochila cooperativa
+
+Hecho: la campaña empieza en el metro Plaza de Maipú. Cada jugador puede recoger las mismas cantidades de materiales de las cajas iniciales. El Ingeniero fabrica armas y munición en el taller, el Médico prepara botiquines, el Atleta fabrica shots de salto transferibles y el Cantante prepara munición potenciada. Mochila por casillas con I/F3, selección de destinatario y cantidad y cuatro accesos de teclado. Interior del Templo Votivo con cuatro sobrevivientes, armería y misión sincronizada de defensa y escolta. Tras el rescate se reanuda el recorrido anterior desde el metro.
+
+Verificado: carga por archivo y servidor, zona de aparición y puertas, equipo fabricado y recarga potenciada, uso de acceso rápido, botín personal equivalente, entregas por red, rescate compartido y viaje a Santiago Bueras. Se volvieron a ejecutar las pruebas de exploración, jefes, texto y voz.
+
+No probado: campaña completa a ritmo de juego con cinco personas conectadas por internet, ni balance de toda la campaña tras el nuevo inicio.
+
+Siguiente paso exacto: probar la primera misión con el equipo repartiendo recursos y ajustar los tiempos y cantidades si la partida lo pide.
+
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?
 2. **¿Cuánto combate?** Mínimo (esquivar, sigilo, el perro avisa) o disparos como mecánica central.

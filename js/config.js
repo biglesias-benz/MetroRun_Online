@@ -12,6 +12,12 @@ const CONFIG = {
     silenciada: { damage: 34, rate: .24, magazine: 8 },
     cargadores: { carbine: 15, nailer: 10, coil: 6 },
     insumosBotiquin: 2,
+    pistolaTaller: { damage: 32, rate: .29, magazine: 12 },
+    pistolaGuardia: { damage: 49, rate: .42, magazine: 6 },
+    sableCeremonial: { damage: 73, rate: .72, reach: 2.9 },
+    shotDuracion: 45,
+    municionPotente: 1.35,
+    rescate: { civiles: 4, guardia: 6, salida: 6 },
     alcanceEntrega: 4,
     salaMax: 5
   },

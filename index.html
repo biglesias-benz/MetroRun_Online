@@ -30,7 +30,7 @@
   </div>
   <div id="skills" class="t"></div>
   <div id="xp"><i id="xpi"></i></div>
-  <div id="help" class="t"><b>WASD</b> mover · <b>Espacio</b> saltar ×2 (+dirección: lateral, diagonal, voltereta atrás) · <b>Shift</b> (mantener) sprint · <b>C</b> deslizar · <b>V</b> primera persona<br><b>Clic</b>/<b>1</b> <span class="attack-name">dardo</span> · <b>2</b>/<b>clic der.</b> pulso · <b>3</b> perro · <b>4</b> vínculo<br><b>Mando:</b> RT <span class="pad-attack-name">dardo</span> · LT pulso · Y perro · LB vínculo</div>
+  <div id="help" class="t"><b>WASD</b> mover · <b>Espacio</b> saltar ×2 (+dirección: lateral, diagonal, voltereta atrás) · <b>Shift</b> (mantener) sprint · <b>C</b> deslizar · <b>V</b> primera persona<br><span id="combatKeyboard"><b>Clic</b>/<b>1</b> dardo · <b>2</b>/<b>clic der.</b> pulso · <b>3</b> perro · <b>4</b> vínculo</span><br><b>Mando:</b> RT <span class="pad-attack-name">dardo</span> · LT pulso · Y perro · LB vínculo</div>
   <div id="toast"></div>
   <div id="flash"></div>
   <div id="panel" role="dialog" aria-labelledby="metroSettingsTitle">
@@ -78,16 +78,18 @@
   <div id="campaignHud" hidden><strong id="campaignStation"></strong><span id="campaignStatus"></span><span id="campaignObjective"></span></div>
   <div id="bossbar" hidden><div class="bbf"><i id="bbi"></i></div><span id="bbn"></span></div>
   <button id="backpackOpen" type="button" hidden>Mochila (I)</button>
-  <div id="campaignControls" hidden><kbd>E</kbd> interactuar <kbd>I</kbd> mochila <kbd>H</kbd> botiquín <kbd>R</kbd> recargar</div>
+  <div id="metroHotbar" aria-label="Accesos rápidos" hidden></div>
+  <output id="metroJumpEffect"></output>
+  <div id="campaignControls" hidden><kbd>E</kbd> interactuar <kbd>I</kbd>/<kbd>F3</kbd> mochila <kbd>H</kbd> botiquín <kbd>R</kbd> recargar</div>
   <div id="start">
     <h1>METRORUN</h1><p>Línea 5 · Plaza de Maipú a Vicente Valdés</p>
     <p>Elige tu personaje</p>
     <div id="campaignCharacters">
       <button type="button" data-character="medic"><strong>Médico</strong><span>Fabrica botiquines y cura más</span></button>
-      <button type="button" data-character="singer"><strong>Cantante</strong><span>+65% daño con armas</span></button>
+      <button type="button" data-character="singer"><strong>Cantante</strong><span>Más daño · fabrica munición potenciada</span></button>
       <button type="button" data-character="secretary"><strong>Secretaria</strong><span>Pistola con silenciador · mochila ampliada</span></button>
       <button type="button" data-character="fighter"><strong>Luchadora</strong><span>Más protección y daño</span></button>
-      <button type="button" data-character="athlete"><strong>Atleta</strong><span>Más rápido · salto alto y alijos en techos</span></button>
+      <button type="button" data-character="athlete"><strong>Atleta</strong><span>Salto alto · fabrica shots para el equipo</span></button>
       <button type="button" data-character="engineer"><strong>Ingeniero</strong><span>Fabrica armas y munición en talleres</span></button>
     </div>
     <div id="metroLobby">
@@ -102,8 +104,9 @@
   </div>
   <div id="backpack" role="dialog" aria-modal="true" aria-labelledby="backpackTitle" hidden>
     <section>
-      <header><h2 id="backpackTitle">Mochila</h2><button id="backpackClose" type="button">Cerrar (I)</button></header>
-      <ul id="backpackItems"></ul>
+      <header><h2 id="backpackTitle">Mochila</h2><button id="backpackClose" type="button">Cerrar (I/F3)</button></header>
+      <p class="metroInventoryHint">Selecciona un objeto y pulsa 1–4 para asignarlo. Fuera de la mochila, la tecla lo equipa o lo usa.</p>
+      <div class="metroInventoryLayout"><div id="backpackItems"></div><aside id="metroItemDetails" aria-label="Acciones del objeto"></aside></div>
       <div id="backpackWorkshop" hidden><h3>Fabricación</h3><ul id="backpackRecipes"></ul></div>
     </section>
   </div>

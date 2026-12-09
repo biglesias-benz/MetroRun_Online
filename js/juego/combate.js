@@ -51,7 +51,7 @@ function castDart(){
     return true;
   }
   const speed=weapon?.powered?52:42,offset=armed?0.25:0.7;
-  s.quiet=weapon?.ammo==="rounds";s.a=true;s.life=1.3;s.dmg=(weapon?.damage||HAB.dardo.dano)*dmgMul();
+  s.quiet=weapon?.silent;s.a=true;s.life=1.3;s.dmg=(weapon?.damage||HAB.dardo.dano)*dmgMul();
   s.vx=d[0]*speed;s.vy=d[1]*speed;s.vz=d[2]*speed;
   s.m.position.set(ox+d[0]*offset,oy+d[1]*offset,oz+d[2]*offset);
   s.m.lookAt(s.m.position.x+d[0],s.m.position.y+d[1],s.m.position.z+d[2]);s.m.visible=true;
@@ -59,7 +59,7 @@ function castDart(){
     st.cd[0]=weapon.rate;
     s.m.material.color.setHex(weapon.powered?0xffc76f:0x7fe9ff);
   }
-  st.aimT=0.35;st.face=Math.atan2(-d[0],-d[2]);tone(900,420,0.07,"square",weapon?.ammo==="rounds"?.008:.025);return true;
+  st.aimT=0.35;st.face=Math.atan2(-d[0],-d[2]);tone(900,420,0.07,"square",weapon?.silent?.008:.025);return true;
 }
 function castPulse(){
   novaT=0.32;nova.visible=true;nova.position.set(st.x,st.y+0.15,st.z);puff(st.x,st.y+0.3,st.z,18,0x22e8ff,7,2);tone(160,60,0.3,"sawtooth",0.06);st.shake=Math.max(st.shake,0.15);

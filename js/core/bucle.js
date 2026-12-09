@@ -5,15 +5,14 @@
 let last=performance.now(),acc=0;const FIX=1/60;const PS={x:0,y:0,z:0},IP={x:0,y:0,z:0};
 const backpackView={
   panel:$("backpack"),title:$("backpackTitle"),items:$("backpackItems"),
-  workshop:$("backpackWorkshop"),recipes:$("backpackRecipes")
+  workshop:$("backpackWorkshop"),recipes:$("backpackRecipes"),details:$("metroItemDetails"),
+  hud:$("metroHotbar"),effect:$("metroJumpEffect")
 };
 backpack=createMetroBackpack(st,hpMax,enMax,toast,backpackView);
 function openBackpack(atBench=false){
   if(!campaign?.active()||paused||campaign.complete||settingsOpen()||chatOpen())return;
   paused=true;
-  mouseL=false;
-  for(const key in keys)keys[key]=false;
-  for(const key in pressedK)delete pressedK[key];
+  clearGameInput();
   if(locked())document.exitPointerLock();
   backpack.open(atBench);
   $("backpackClose").focus();
@@ -28,7 +27,12 @@ $("backpackOpen").addEventListener("click",()=>openBackpack());
 $("backpackClose").addEventListener("click",closeBackpack);
 addEventListener("keydown",e=>{
   if(e.repeat||!campaign?.active()||campaign.complete||settingsOpen()||chatOpen())return;
-  if(e.code==="KeyI"||e.code==="Escape"&&!backpackView.panel.hidden){
+  if(e.target?.matches("input,select,textarea")&&e.code!=="Escape"&&e.code!=="F3")return;
+  const quick=/^Digit([1-4])$/.exec(e.code);
+  if(quick&&(!paused||!backpackView.panel.hidden)){
+    e.preventDefault();
+    backpack.quick(Number(quick[1])-1);
+  }else if(e.code==="KeyI"||e.code==="F3"||e.code==="Escape"&&!backpackView.panel.hidden){
     e.preventDefault();
     if(backpackView.panel.hidden)openBackpack();else closeBackpack();
   }else if(e.code==="KeyH"&&!paused){
@@ -96,7 +100,7 @@ function frame(now){
     fpSaber.rotation.y=.35+swing;
   }
   animate(dt,inp);updCamera(dt,inp);updParts(dt);updAmbient(dt);updPopups(dt);
-  if(now>=nextHud){hud(Math.min(.25,(now-lastHud)/1000));lastHud=now;nextHud=now+1000*CONFIG.graficos.hudIntervalo;}
+  if(now>=nextHud){if(campaign.active())backpack.drawQuick();hud(Math.min(.25,(now-lastHud)/1000));lastHud=now;nextHud=now+1000*CONFIG.graficos.hudIntervalo;}
   if(!campaign?.arena())updArq(dt);renderPost(dt);
 }
 requestAnimationFrame(frame);
